@@ -101,8 +101,8 @@ object TransactionParser {
     )
 
     private val referencePattern = Regex(
-        """\b(?:UTR|REF(?:ERENCE)?(?:\s{1,3}(?:NO|NUMBER|ID))?|""" +
-            """TXN(?:\s{1,3}(?:ID|NO|NUMBER))?|TRANSACTION\s{1,3}(?:ID|NO|NUMBER))""" +
+        """\b(?:UTR|(?:REF(?:ERENCE)?|TXN)(?:\s{1,3}(?:NO|NUMBER|ID)\b)?|""" +
+            """TRANSACTION\s{1,3}(?:ID|NO|NUMBER))""" +
             """[\s:#=-]{0,8}([A-Z0-9](?:[A-Z0-9/-]{4,38}[A-Z0-9])?)""",
         RegexOption.IGNORE_CASE,
     )

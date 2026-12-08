@@ -78,14 +78,14 @@ class TransactionIngestorReviewTest {
 
     @Test
     fun missingAmountWithReferenceIsAvailableForReview() = runBlocking {
-        val alert = "A/c XX1234 debited via UPI to SHOP. Ref 123456789012."
+        val alert = "A/c XX1234 debited via UPI to SHOP. Ref NOMONEY123."
         val result = ingestor.ingest(alert, notification)
         assertTrue("Expected an item in Review, got $result", result is IngestionResult.Saved)
         val saved = result as IngestionResult.Saved
         assertEquals(Destination.REVIEW, saved.destination)
         val pending = requireNotNull(database.transactionDao().byId(saved.transactionId))
         assertNull(pending.amountMinor)
-        assertEquals("123456789012", pending.referenceId)
+        assertEquals("NOMONEY123", pending.referenceId)
         assertEquals(alert, ingestor.reviewPayload(saved.transactionId))
     }
 

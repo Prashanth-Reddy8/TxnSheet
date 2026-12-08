@@ -173,6 +173,22 @@ class TransactionParserTest {
     }
 
     @Test
+    fun `optional reference labels must end before the identifier`() {
+        val examples = mapOf(
+            "Ref NOMONEY123" to "NOMONEY123",
+            "Reference IDPAY123" to "IDPAY123",
+            "Txn NUMBER123456" to "NUMBER123456",
+            "Ref No: NOMONEY123" to "NOMONEY123",
+            "Txn Number 123456789012" to "123456789012",
+            "Ref ID: IDPAY123" to "IDPAY123",
+        )
+        for ((reference, expected) in examples) {
+            val result = TransactionParser.parse("INR 100 paid via UPI to SHOP. $reference.", notificationContext)
+            assertEquals(reference, expected, result.draft?.referenceId)
+        }
+    }
+
+    @Test
     fun `known credit extracts bank transfer reference and only final account digits`() {
         val result = TransactionParser.parse(
             "INR 2,500 credited to account 123456789012 via IMPS from RAVI KUMAR. " +
