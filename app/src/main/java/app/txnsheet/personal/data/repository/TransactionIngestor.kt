@@ -127,7 +127,12 @@ class TransactionIngestor(
                 category = categoryRules.resolve(draft.counterparty, draft.category),
             )
             val fingerprint = fingerprint(categorizedDraft, rawText, context)
-            val previousSourceFingerprint = if (!categorizedDraft.referenceId.isNullOrBlank() && !context.sourceLabel.isNullOrBlank()) {
+            // Older reference fingerprints used the display source as the institution.
+            // Incomplete review drafts use the content fingerprint above and have no legacy reference key.
+            val previousSourceFingerprint = if (
+                categorizedDraft.amountMinor != null && categorizedDraft.direction != null &&
+                !categorizedDraft.referenceId.isNullOrBlank() && !context.sourceLabel.isNullOrBlank()
+            ) {
                 FingerprintFactory.create(categorizedDraft.copy(institution = context.sourceLabel), context.sourcePackage, rawText, context.captureTime)
             } else null
             if (database.transactionDao().fingerprintExists(fingerprint) ||
